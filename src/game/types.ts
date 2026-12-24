@@ -11,6 +11,8 @@ export interface PartDef {
   x: number;
   y: number;
   radius: number;
+  /** 頭部リングの対応ランプの角度（度。0 = 真上、時計回り）。頭部は使わない */
+  lampAngle?: number;
   /** 解除後、防壁が復旧するまでの秒数。省略時は config の既定値（頭部は使わない） */
   restoreSec?: number;
 }

@@ -5,6 +5,8 @@ const TAU = Math.PI * 2;
 /** SVG viewBox 上のリング半径。viewBox は ±VIEW */
 const R = 90;
 const VIEW = 112;
+/** 防壁ランプの中心を置く半径（印や当たり範囲に重ならないリングの外側） */
+const LAMP_R = 104;
 
 /** 0 = 真上、時計回りの角度で座標を返す */
 function polar(r: number, a: number): [number, number] {
@@ -63,6 +65,7 @@ export class HackNode {
   private cooldown = 0;
   private disabled = false;
 
+  private readonly lamps = new Map<PartDef['id'], SVGGElement>();
   private readonly targetArc: SVGPathElement;
   private readonly timerArc: SVGPathElement;
   private readonly marker: SVGGElement;
@@ -167,6 +170,26 @@ export class HackNode {
     this.el.appendChild(fx);
     window.setTimeout(() => fx.remove(), 1300);
     this.pulse('is-awaken', 900);
+  }
+
+  /** 防壁に対応するランプをリングの外周に追加する（頭部用） */
+  addLamps(parts: readonly PartDef[]): void {
+    const svg = this.el.querySelector('svg')!;
+    for (const { id, lampAngle } of parts) {
+      if (lampAngle === undefined) continue;
+      const [x, y] = polar(LAMP_R, (lampAngle / 360) * TAU);
+      const lamp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      lamp.setAttribute('class', 'lamp');
+      lamp.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+      lamp.innerHTML = '<circle class="lamp-socket" r="7.5"/><circle class="lamp-light" r="5"/>';
+      svg.appendChild(lamp);
+      this.lamps.set(id, lamp);
+    }
+  }
+
+  /** 防壁ランプの点灯・消灯 */
+  setLamp(id: PartDef['id'], on: boolean): void {
+    this.lamps.get(id)?.classList.toggle('is-on', on);
   }
 
   /** 操作を受け付けないことを示す */

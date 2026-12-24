@@ -1,6 +1,7 @@
 import { PARTS } from '@/data/parts';
 import { pickLine, type LineKey } from '@/data/lines';
 import { HackNode } from '@/hack/HackNode';
+import { BaseImage } from '@/ui/BaseImage';
 import { BrainwashMeter } from '@/ui/BrainwashMeter';
 import { BarrierBadge } from '@/ui/BarrierBadge';
 import { DialogueBox } from '@/ui/DialogueBox';
@@ -25,6 +26,7 @@ export class Game {
   private readonly nodes: HackNode[];
   private readonly sparks: SparkLayer;
   private readonly flash: ScreenFlash;
+  private readonly baseImage: BaseImage;
   private readonly meter: BrainwashMeter;
   private readonly badge: BarrierBadge;
   private readonly dialogue: DialogueBox;
@@ -39,10 +41,12 @@ export class Game {
     private readonly stage: HTMLElement,
     private readonly audio: AudioManager,
   ) {
-    // レイヤー順：円形UI → スパーク → HUD → フラッシュ → クリア画面
+    // レイヤー順：ベース画像 → 円形UI → スパーク → HUD → フラッシュ → クリア画面
+    this.baseImage = new BaseImage(stage);
     this.nodes = PARTS.map((def) => new HackNode(stage, def));
     this.head = this.nodes.find((n) => n.def.id === 'head')!;
     this.barriers = this.nodes.filter((n) => n !== this.head);
+    this.head.addLamps(this.barriers.map((n) => n.def));
     this.sparks = new SparkLayer(stage);
 
     this.meter = new BrainwashMeter(stage);
@@ -75,6 +79,7 @@ export class Game {
     this.cleared = false;
     for (const node of this.nodes) node.reset();
     this.meter.set(0);
+    this.baseImage.set(0);
     this.dialogue.hide();
     this.audio.stopVoice();
     this.clearOverlay.hide();
@@ -164,6 +169,7 @@ export class Game {
       node.succeedAndReset();
       this.brainwash = Math.min(100, this.brainwash + BRAINWASH_PER_HACK);
       this.meter.set(this.brainwash);
+      this.baseImage.set(this.brainwash);
       this.sparks.burst(x, y, radius, COLOR_HEAD, 2);
       screenShake(this.stage, 26, 500);
       this.flash.flash('#d9b8ff', 0.55, 380);
@@ -196,6 +202,7 @@ export class Game {
   private updateHeadAccess(): void {
     const unlocked = this.barriers.filter((n) => n.state === 'unlocked').length;
     this.badge.set(unlocked, this.barriers.length);
+    for (const n of this.barriers) this.head.setLamp(n.def.id, n.state !== 'unlocked');
     const locked = unlocked < this.barriers.length;
     const wasLocked = this.head.isDisabled;
     // 頭部ハッキング中に防壁が復旧したら中断

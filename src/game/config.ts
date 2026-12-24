@@ -7,6 +7,13 @@ export const STAGE_HEIGHT = 1920;
 /** 頭部ハッキング1回で上昇する洗脳率(%) */
 export const BRAINWASH_PER_HACK = 10;
 
+/** 洗脳率(%)が min 以上で表示するベース画像（public/images/）。min の小さい順に並べる */
+export const BASE_IMAGES = [
+  { min: 50, file: 'base2.png' },
+  { min: 70, file: 'base3.png' },
+  { min: 100, file: 'base4.png' },
+];
+
 /** 防壁が復旧するまでの既定秒数 */
 export const BARRIER_RESTORE_SEC = 12;
 
