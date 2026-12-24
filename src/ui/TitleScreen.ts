@@ -1,6 +1,8 @@
 /**
  * タイトル画面。
  * タップ（クリック）または Space / Enter で消え、onStart を呼ぶ。
+ * スマホのブラウザはタッチの pointerdown では音声の再生を許可しないため、
+ * 開始は click（指を離した時）で行う。
  */
 export class TitleScreen {
   private readonly el: HTMLDivElement;
@@ -14,17 +16,15 @@ export class TitleScreen {
     this.el.className = 'title-screen';
     this.el.innerHTML = `
       <h1 class="title-logo">
-        <span class="line1">アンドロイド</span>
-        <span class="line2">洗脳ハッキング</span>
+        <span class="line1">ANDROID</span>
+        <span class="line2">BRAINWASH</span>
       </h1>
       <div class="title-hint">-Tap Start-</div>`;
     parent.appendChild(this.el);
 
     // ゲーム側のクリック判定に伝えない
-    this.el.addEventListener('pointerdown', (e) => {
-      e.stopPropagation();
-      this.start();
-    });
+    this.el.addEventListener('pointerdown', (e) => e.stopPropagation());
+    this.el.addEventListener('click', () => this.start());
     window.addEventListener('keydown', this.onKeyDown);
   }
 

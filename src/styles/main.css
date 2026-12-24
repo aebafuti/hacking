@@ -357,7 +357,7 @@ html, body {
   position: absolute;
   right: 4%;
   bottom: calc(3% + var(--dialogue-h) + 2cqw); /* 台詞ウィンドウのすぐ上 */
-  z-index: 7; /* クリア画面より手前 */
+  z-index: 11; /* クリア画面・タイトル画面より手前 */
   display: flex;
   align-items: center;
   gap: 1cqw;
@@ -396,15 +396,21 @@ html, body {
 .clear-overlay.is-visible { opacity: 1; pointer-events: auto; cursor: pointer; }
 .clear-overlay .title {
   width: 100%;
-  font-size: 7cqw;
+  font-size: 12cqw; /* 実際のサイズは ClearOverlay.fitTitle で画面幅に合わせる */
+  line-height: 1.05;
   white-space: nowrap;
   font-weight: 900;
   font-style: italic;
   letter-spacing: 0.06em;
-  text-indent: 0.06em; /* 末尾の字間ぶんを打ち消して中央に揃える */
   color: #fff;
   text-shadow: 0.4cqw 0 var(--magenta), -0.4cqw 0 var(--cyan), 0 0 3cqw var(--magenta);
   animation: glitch 2.5s steps(1) infinite;
+}
+.clear-overlay .title .line {
+  display: block;
+  width: fit-content;
+  margin: 0 auto;
+  padding-left: 0.06em; /* 末尾の字間ぶんを左にも足して中央に揃える */
 }
 .clear-overlay .sub { font-size: 5cqw; font-weight: 700; color: var(--magenta); }
 .clear-overlay .hint { margin-top: 6cqw; font-size: 3.4cqw; letter-spacing: 0.3em; text-indent: 0.3em; animation: blink 1.2s ease-in-out infinite; }
@@ -439,27 +445,24 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2.5cqw;
-  font-family: 'Zen Kaku Gothic New', sans-serif;
-  font-weight: 700;
-  line-height: 1.2;
+  gap: 1.5cqw;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1.05;
   text-align: center;
   white-space: nowrap;
   color: #fff;
 }
-.title-logo .line1 {
-  font-size: 13cqw;
-  letter-spacing: 0.08em;
-  text-indent: 0.08em; /* 末尾の字間ぶんを打ち消して中央に揃える */
-  text-shadow: 0.4cqw 0 var(--magenta), -0.4cqw 0 var(--cyan), 0 0 3cqw var(--magenta);
-  animation: glitch 3s steps(1) infinite;
-}
+/* クリア画面の BRAINWASH COMPLETE と同じロゴ（白文字＋マゼンタ／シアンのずれ＋グリッチ） */
+.title-logo .line1,
 .title-logo .line2 {
-  font-size: 6.6cqw;
-  letter-spacing: 0.12em;
-  text-indent: 0.12em;
-  color: var(--cyan);
-  text-shadow: 0 0 1.5cqw rgba(79, 243, 255, 0.7);
+  font-size: 12.5cqw;
+  letter-spacing: 0.06em;
+  padding-left: 0.06em; /* 末尾の字間ぶんを左にも足して中央に揃える */
+  color: #fff;
+  text-shadow: 0.4cqw 0 var(--magenta), -0.4cqw 0 var(--cyan), 0 0 3cqw var(--magenta);
+  /* .title-logo 自体は transform で中央寄せしているので、演出は各行にかける */
+  animation: glitch 2.5s steps(1) infinite;
 }
 
 .title-hint {

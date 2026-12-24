@@ -43,6 +43,12 @@ export function voiceFiles(): string[] {
   return [...new Set(allLines().map((l) => l.voice).filter((v): v is string => !!v))];
 }
 
+/** 指定した場面のボイスファイルの一覧。先に読み込みたいものに使う */
+export function voiceFilesOf(key: LineKey): string[] {
+  const lines = (table[key] ?? []).flatMap((s) => s.lines);
+  return [...new Set(lines.map((l) => l.voice).filter((v): v is string => !!v))];
+}
+
 /** 直前に出した台詞（同じ台詞の連続を避ける） */
 let lastLine: Line | null = null;
 

@@ -33,15 +33,21 @@ export class AudioManager {
     this.setVolume('voice', VOLUME.voice);
   }
 
-  /** 全サウンドを読み込む（効果音 → ボイス → BGM の順） */
-  async loadAll(voiceFiles: readonly string[] = []): Promise<void> {
-    await Promise.all(Object.values<SoundDef>(SE).map((d) => this.load(d.file)));
+  /**
+   * 全サウンドを読み込む。
+   * ゲーム開始直後に鳴る音（効果音・BGM・priorityVoices）を先に読み、残りのボイスは後から。
+   */
+  async loadAll(voiceFiles: readonly string[] = [], priorityVoices: readonly string[] = []): Promise<void> {
+    await Promise.all([
+      ...Object.values<SoundDef>(SE).map((d) => this.load(d.file)),
+      ...Object.values<SoundDef>(BGM).map((d) => this.load(d.file)),
+      ...priorityVoices.map((f) => this.load(VOICE_DIR + f, true)),
+    ]);
     const voices = await Promise.all(voiceFiles.map((f) => this.load(VOICE_DIR + f, true)));
     const missing = voiceFiles.filter((_, i) => !voices[i]);
     if (missing.length) {
       console.info(`[audio] 未配置のボイス ${missing.length}件（public/audio/${VOICE_DIR}）: ${missing.join(', ')}`);
     }
-    await Promise.all(Object.values<SoundDef>(BGM).map((d) => this.load(d.file)));
   }
 
   private load(file: string | null, quiet = false): Promise<AudioBuffer | null> {
@@ -72,7 +78,13 @@ export class AudioManager {
 
   /** ユーザー操作時に呼んで AudioContext を有効化する */
   unlock(): void {
-    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    if (this.ctx.state === 'running') return;
+    void this.ctx.resume();
+    // iOS Safari などは操作中に何か再生しないと有効にならないことがあるため、無音を1つ鳴らす
+    const source = this.ctx.createBufferSource();
+    source.buffer = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+    source.connect(this.ctx.destination);
+    source.start();
   }
 
   /** 効果音を鳴らす（未読み込みなら読み込み完了を待って鳴らす） */

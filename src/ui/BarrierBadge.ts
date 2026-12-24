@@ -36,7 +36,7 @@ export class BarrierBadge {
     const open = remaining === 0;
     this.el.classList.toggle('is-open', open);
     this.el.innerHTML = open
-      ? `${UNLOCK_SVG}<span>ACCESS</span>`
+      ? `${UNLOCK_SVG}<span>侵入可能</span>`
       : `${LOCK_SVG}<span>防壁 ${remaining}/${total}</span>`;
   }
 }
