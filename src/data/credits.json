@@ -1,0 +1,11 @@
+{
+  "_説明": [
+    "タイトル画面のクレジットに表示する内容。",
+    "sections は { heading: 見出し, lines: [1行ずつの本文...] } の配列。上から順に表示される。"
+  ],
+  "sections": [
+    { "heading": "◇BGM", "lines": ["(C) Joel Steudler"] },
+    { "heading": "◇SE", "lines": ["RPGツクールMV", "くらげ工匠"] },
+    { "heading": "◇声", "lines": ["irodori-TTS"] }
+  ]
+}

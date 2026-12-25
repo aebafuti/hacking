@@ -500,3 +500,46 @@ html, body {
   text-shadow: 0 0 1.2cqw rgba(79, 243, 255, 0.8);
   animation: blink 1.4s ease-in-out infinite;
 }
+
+/* ---------------------------------------------------------------- クレジット */
+.credits-button {
+  position: absolute;
+  right: 4%;
+  bottom: 3%;
+  padding: 1cqw 2cqw;
+  background: rgba(8, 12, 30, 0.6);
+  border: 0.2cqw solid rgba(79, 243, 255, 0.45);
+  color: var(--cyan);
+  font: italic 700 2.6cqw 'Segoe UI', sans-serif;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.credits-button:hover { background: rgba(20, 40, 70, 0.9); }
+
+.credits-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+.credits-overlay[hidden] { display: none; }
+.credits-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 5cqw;
+  width: 76%;
+  padding: 7cqw 6cqw;
+  background: var(--panel);
+  border: 0.25cqw solid var(--panel-border);
+  text-align: center;
+}
+.credits-panel h2 {
+  margin-bottom: 1cqw;
+  font-size: 3.8cqw;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+}
+.credits-panel p { font-size: 3.8cqw; font-weight: 500; line-height: 1.7; }
